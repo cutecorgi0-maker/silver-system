@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11110f">
+    <meta name="description" content="A live, browser-based video editor with an AI-inspired editing assistant.">
+    <title>Cutscene — AI video editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Cutscene home">
+        <span class="brand-mark" aria-hidden="true">c<span>.</span></span>
+        <span>cutscene</span>
+        <span class="brand-tag">STUDIO</span>
+      </a>
+      <div class="project-name"><span class="status-dot"></span><span id="project-name">Untitled project</span></div>
+      <div class="topbar-actions">
+        <span class="save-status" id="save-status">All changes saved</span>
+        <button class="button button-export" id="export-button" type="button" disabled><span aria-hidden="true">↗</span> Export video</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="editor-column" aria-label="Video editor">
+        <div class="preview-toolbar">
+          <div class="section-label"><span class="live-dot"></span> PREVIEW <span class="toolbar-muted">·</span> <span id="preview-size">16:9</span></div>
+          <button class="icon-button" id="fit-button" type="button" title="Fit preview" aria-label="Fit preview">⛶</button>
+        </div>
+
+        <div class="preview-stage" id="preview-stage">
+          <div class="empty-state" id="empty-state">
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><path d="M24 32V8m0 0-9 9m9-9 9 9M9 29v9a2 2 0 0 0 2 2h26a2 2 0 0 0 2-2v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h1>Your next great cut<br>starts <span>right here.</span></h1>
+            <p>Drop in a video and let’s make something.</p>
+            <div class="empty-actions">
+              <label class="button button-upload" for="video-file">Choose a video <span aria-hidden="true">↗</span></label>
+              <button class="button button-text-video" id="open-text-video" type="button">Text to video <span aria-hidden="true">✦</span></button>
+            </div>
+            <span class="file-note">MP4, WebM or MOV · processed in your browser</span>
+          </div>
+          <section class="text-video-creator" id="text-video-creator" aria-label="Text to video" hidden>
+            <div class="text-video-heading">
+              <div><span class="eyebrow">GENERATE ON DEVICE</span><h2>Turn words into motion.</h2></div>
+              <button class="icon-button" id="close-text-video" type="button" title="Close" aria-label="Close text to video">×</button>
+            </div>
+            <label class="field-label" for="text-video-prompt">DESCRIBE YOUR VIDEO</label>
+            <textarea class="text-video-prompt" id="text-video-prompt" rows="4" maxlength="240" placeholder="A dreamy neon city at night, cinematic, slow camera movement"></textarea>
+            <div class="text-video-options">
+              <label>STYLE
+                <select id="text-video-style">
+                  <option value="cinematic">Cinematic</option>
+                  <option value="minimal">Minimal</option>
+                  <option value="vibrant">Vibrant</option>
+                  <option value="paper">Editorial</option>
+                </select>
+              </label>
+              <label>ASPECT
+                <select id="text-video-ratio">
+                  <option value="16:9">16:9</option>
+                  <option value="1:1">1:1</option>
+                  <option value="9:16">9:16</option>
+                </select>
+              </label>
+              <label>LENGTH
+                <select id="text-video-duration">
+                  <option value="5">5 seconds</option>
+                  <option value="10" selected>10 seconds</option>
+                  <option value="15">15 seconds</option>
+                </select>
+              </label>
+            </div>
+            <button class="button button-generate" id="generate-text-video" type="button"><span aria-hidden="true">✦</span> Generate video</button>
+            <p class="text-video-note">Creates a local animated composition. No prompt or media leaves this browser.</p>
+          </section>
+          <video id="source-video" playsinline preload="metadata" aria-label="Video preview"></video>
+          <canvas id="preview-canvas" aria-label="Edited video preview"></canvas>
+          <div class="preview-caption" id="preview-caption"></div>
+          <div class="preview-hint" id="preview-hint">Preview</div>
+        </div>
+
+        <div class="transport">
+          <div class="transport-left">
+            <button class="icon-button transport-button" id="rewind-button" type="button" title="Back 5 seconds" aria-label="Back 5 seconds">↶</button>
+            <button class="play-button" id="play-button" type="button" aria-label="Play video" disabled><span id="play-icon">▶</span></button>
+            <button class="icon-button transport-button" id="forward-button" type="button" title="Forward 5 seconds" aria-label="Forward 5 seconds">↷</button>
+            <span class="time-display"><span id="current-time">00:00</span><span class="time-divider"> / </span><span id="total-time">00:00</span></span>
+          </div>
+          <div class="transport-right">
+            <label class="speed-label" for="speed-select">SPEED</label>
+            <select id="speed-select" aria-label="Playback speed">
+              <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+            </select>
+            <span class="resolution-badge" id="resolution-badge">—</span>
+          </div>
+        </div>
+
+        <section class="timeline-section" aria-label="Timeline">
+          <div class="timeline-heading">
+            <span class="section-label">TIMELINE</span>
+            <span class="timeline-help">Drag the handles to trim your clip</span>
+          </div>
+          <div class="timeline-ruler" id="timeline-ruler">
+            <div class="ruler-ticks" id="ruler-ticks"></div>
+            <div class="timeline-track" id="timeline-track">
+              <div class="clip-track">
+                <div class="clip-fill"></div>
+                <div class="trim-overlay" id="trim-overlay">
+                  <button class="trim-handle trim-start" id="trim-start-handle" type="button" aria-label="Drag trim start"><span></span></button>
+                  <button class="trim-handle trim-end" id="trim-end-handle" type="button" aria-label="Drag trim end"><span></span></button>
+                </div>
+              </div>
+              <div class="playhead" id="playhead"><span></span></div>
+              <button class="track-seek" id="track-seek" type="button" aria-label="Seek in video"></button>
+            </div>
+          </div>
+          <div class="timeline-footer">
+            <span class="track-name"><span class="track-video-icon">▰</span> Video 1</span>
+            <span class="trim-readout"><span id="trim-start-label">00:00</span><span>—</span><span id="trim-end-label">00:00</span></span>
+          </div>
+        </section>
+      </section>
+
+      <aside class="inspector" aria-label="Editing tools">
+        <div class="inspector-tabs" role="tablist" aria-label="Editor panels">
+          <button class="inspector-tab active" type="button" role="tab" aria-selected="true" data-panel="assistant-panel">✳ <span>Assistant</span></button>
+          <button class="inspector-tab" type="button" role="tab" aria-selected="false" data-panel="adjust-panel">◒ <span>Adjust</span></button>
+          <button class="inspector-tab" type="button" role="tab" aria-selected="false" data-panel="text-panel">T <span>Text</span></button>
+        </div>
+
+        <div class="panel-content active" id="assistant-panel" role="tabpanel">
+          <div class="panel-title-row"><div><span class="eyebrow">YOUR CREATIVE PARTNER</span><h2>Make it yours.</h2></div><span class="sparkle">✳</span></div>
+          <p class="panel-description">Describe the edit you have in mind. I’ll set it up for you.</p>
+          <div class="prompt-box">
+            <textarea id="prompt-input" rows="3" placeholder="Try “make it cinematic and add a title”"></textarea>
+            <div class="prompt-footer"><span class="prompt-hint">Editing happens locally on your device</span><button class="send-prompt" id="send-prompt" type="button" aria-label="Apply prompt">↑</button></div>
+          </div>
+          <div class="suggestions-label">A LITTLE INSPIRATION</div>
+          <div class="suggestion-list">
+            <button class="suggestion" type="button" data-prompt="Give it a cinematic look"><span class="suggestion-icon">◒</span><span><strong>Cinematic look</strong><small>Warm, moody color grade</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion" type="button" data-prompt="Add a title that says Weekend in the city"><span class="suggestion-icon">T</span><span><strong>Add a title</strong><small>Set the scene with a caption</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion" type="button" data-prompt="Make it black and white"><span class="suggestion-icon">◐</span><span><strong>Black &amp; white</strong><small>Classic monochrome finish</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion" type="button" data-prompt="Make it brighter and more vivid"><span class="suggestion-icon">☼</span><span><strong>Bright &amp; vivid</strong><small>Lift the light and color</small></span><span class="suggestion-arrow">↗</span></button>
+          </div>
+          <div class="assistant-note"><span>✳</span><p>This is an on-device editing assistant. Your video never leaves your browser.</p></div>
+        </div>
+
+        <div class="panel-content" id="adjust-panel" role="tabpanel" hidden>
+          <div class="panel-title-row"><div><span class="eyebrow">COLOR &amp; FEEL</span><h2>Set the mood.</h2></div><span class="sparkle">◒</span></div>
+          <p class="panel-description">Adjust the look of your footage in real time.</p>
+          <div class="filter-grid" id="filter-grid">
+            <button class="filter-card selected" type="button" data-filter="none"><span class="filter-swatch swatch-original"></span><span>Original</span></button>
+            <button class="filter-card" type="button" data-filter="cinematic"><span class="filter-swatch swatch-cinematic"></span><span>Cinematic</span></button>
+            <button class="filter-card" type="button" data-filter="bw"><span class="filter-swatch swatch-bw"></span><span>B&amp;W</span></button>
+            <button class="filter-card" type="button" data-filter="warm"><span class="filter-swatch swatch-warm"></span><span>Warm</span></button>
+            <button class="filter-card" type="button" data-filter="vivid"><span class="filter-swatch swatch-vivid"></span><span>Vivid</span></button>
+            <button class="filter-card" type="button" data-filter="fade"><span class="filter-swatch swatch-fade"></span><span>Fade</span></button>
+          </div>
+          <div class="slider-controls">
+            <label class="range-control"><span>Brightness <output id="brightness-value">100%</output></span><input id="brightness-slider" type="range" min="50" max="150" value="100"></label>
+            <label class="range-control"><span>Contrast <output id="contrast-value">100%</output></span><input id="contrast-slider" type="range" min="50" max="150" value="100"></label>
+            <label class="range-control"><span>Saturation <output id="saturation-value">100%</output></span><input id="saturation-slider" type="range" min="0" max="200" value="100"></label>
+          </div>
+          <button class="text-button reset-button" id="reset-adjustments" type="button">Reset adjustments <span>↺</span></button>
+        </div>
+
+        <div class="panel-content" id="text-panel" role="tabpanel" hidden>
+          <div class="panel-title-row"><div><span class="eyebrow">WORDS ON SCREEN</span><h2>Tell your story.</h2></div><span class="sparkle">T</span></div>
+          <p class="panel-description">Add a title or caption to your video.</p>
+          <label class="field-label" for="title-input">YOUR TEXT</label>
+          <textarea class="text-input" id="title-input" rows="3" maxlength="80" placeholder="A little moment worth keeping"></textarea>
+          <div class="text-options">
+            <label class="field-label" for="title-style">STYLE</label>
+            <select class="style-select" id="title-style"><option value="bold">Bold title</option><option value="minimal">Minimal</option><option value="serif">Editorial</option></select>
+          </div>
+          <div class="field-label placement-label">PLACEMENT</div>
+          <div class="placement-options">
+            <button class="placement-button" type="button" data-position="top">Top</button>
+            <button class="placement-button" type="button" data-position="center">Center</button>
+            <button class="placement-button selected" type="button" data-position="bottom">Bottom</button>
+          </div>
+          <button class="text-button clear-title" id="clear-title" type="button">Remove title <span>×</span></button>
+          <div class="text-preview-card"><span class="eyebrow">LIVE PREVIEW</span><div class="sample-title" id="sample-title">Your title here</div></div>
+        </div>
+      </aside>
+    </main>
+    <input id="video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
